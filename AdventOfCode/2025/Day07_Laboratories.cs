@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode._2025;
+﻿using System.Linq;
+
+namespace AdventOfCode._2025;
 
 [Challenge(2025, 7, "Laboratories")]
 internal class Day07_Laboratories
@@ -54,6 +56,72 @@ internal class Day07_Laboratories
             {
                 beams.Enqueue(newLocation);
                 visited.Add(newLocation);
+            }
+        }
+
+        return counter;
+    }
+
+    [Part(2)]
+    public int Part2()
+    {
+        var start = FindStart(_map);
+
+        Dictionary<Location, int> visited = [];
+        Queue<Location> beams = new();
+        beams.Enqueue(start);
+        visited[start] = 1;
+        
+        var counter = 1;
+        while (beams.TryDequeue(out var beam))
+        {
+            var newLocation = beam.Move(0, 1);
+            if (!_map.IsValidLocation(newLocation))
+                continue;
+
+            if (visited.TryGetValue(newLocation, out int value))
+            {
+                visited[newLocation] = ++value;
+                continue;
+            }
+
+            visited[newLocation] = 1;
+
+            if (_map[newLocation] == '^')
+            {
+                counter++;
+
+                var left = newLocation.Move(-1, 0);
+                if (_map.IsValidLocation(left))
+                {
+                    if (visited.TryGetValue(left, out int v))
+                    {
+                        visited[newLocation] = ++v;
+                    }
+                    else
+                    {
+                        visited[left] = 1;
+                        beams.Enqueue(left);
+                    }
+                }
+
+                var right = newLocation.Move(+1, 0);
+                if (_map.IsValidLocation(right))
+                {
+                    if (visited.TryGetValue(right, out int v))
+                    {
+                        visited[newLocation] = ++v;
+                    }
+                    else
+                    {
+                        visited[right] = 1;
+                        beams.Enqueue(right);
+                    }
+                }
+            }
+            else
+            {
+                beams.Enqueue(newLocation);
             }
         }
 
